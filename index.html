@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Smart Delivery</title>
+<style>
+  :root{
+    --purple:#5b2d8f;
+    --purple-2:#6f3aa7;
+    --accent:#ffd54f;
+    --card-bg:#ffffff;
+    --muted:#e6dff3;
+  }
+  html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{
+    background: linear-gradient(180deg,var(--purple) 0%, #4a1f77 100%);
+    color: #fff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  /* Container & layout */
+  .app{
+    width:100%;
+    max-width:1100px;
+    margin:0 auto;
+    flex:1 0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    padding:18px;
+  }
+
+  /* Header (only used in some sections) */
+  header.app-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  header.app-header h1{margin:0;font-size:1.4rem;letter-spacing:0.5px}
+  .small-muted{color:rgba(255,255,255,0.85);font-size:0.95rem}
+
+  /* Whole Home Section Background */
+#homeSection {
+  background-image: url('https://img.freepik.com/free-photo/arrangement-black-friday-shopping-carts-with-copy-space_23-2148667047.jpg'); /* Shopping image */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  height: 100vh; /* Full screen */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hero / Home */
+.hero {
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+  border-radius: 12px;
+  padding: 36px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+}
+
+.hero h1 {
+  font-size: 2.4rem;
+  margin: 0 0 8px;
+}
+
+.hero p {
+  margin: 0 0 18px;
+  color: rgba(255,255,255,0.9);
+}
+
+  .btn{
+    display:inline-block;
+    padding:10px 18px;
+    border-radius:10px;
+    background:var(--accent);
+    color:#111;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+    border:none;
+  }
+  .btn.secondary{
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.2);
+    color:#fff;
+  }
+
+  /* Categories row */
+  .categories{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+  }
+  .cat{
+    width:92px;
+    text-align:center;
+    color: #fff;
+    cursor:pointer;
+  }
+  .cat img{
+    width:72px;height:72px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,0.15);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+  }
+  .cat span{display:block;margin-top:8px;font-size:0.95rem}
+
+  .search-row input {
+  width: 100%;
+  max-width: 640px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #8e44ad; /* Purple border for visibility */
+  outline: none;
+  background: white; /* Solid white background */
+  color: black; /* Black text for contrast */
+  font-size: 16px;
+}
+
+.search-row input::placeholder {
+  color: gray; /* Make placeholder text visible */
+}
+
+  /* Products grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:14px;
+    margin-top:10px;
+  }
+  .card{
+    background:var(--card-bg);
+    color:#111;
+    border-radius:12px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+  }
+  .card img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+  .card h4{margin:0;font-size:1.05rem}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .price{font-weight:700;color:var(--purple)}
+  .qty-row{display:flex;gap:8px;align-items:center}
+  .qty-row input{width:70px;padding:6px;border-radius:8px;border:1px solid #ddd}
+
+  .add-btn{background:var(--purple-2);color:#fff;padding:8px;border-radius:8px;border:none;cursor:pointer}
+
+  /* Cart / profile / wallet styles */
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    color: #fff;
+    border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,0.25);
+  }
+  .cart-list{display:flex;flex-direction:column;gap:12px}
+  .cart-item{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,0.02);padding:8px;border-radius:10px}
+  .cart-item img{width:80px;height:60px;object-fit:cover;border-radius:8px}
+  .cart-item .right{margin-left:auto;text-align:right}
+  .cart-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px}
+  .footer{
+    position:fixed;left:0;right:0;bottom:0;background:linear-gradient(90deg,var(--purple-2),var(--purple));
+    display:flex;justify-content:space-around;padding:12px 0;color:#fff;
+    box-shadow:0 -6px 18px rgba(0,0,0,0.3);
+  }
+  .footer button{background:transparent;border:none;color:#fff;font-size:1rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .footer small{font-size:0.75rem;opacity:0.95}
+
+  /* responsive */
+  @media (max-width:720px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+    .hero h1{font-size:2rem}
+    .cat{width:80px}
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- HOME -->
+<section id="homeSection">
+  <div class="hero">
+    <h1>Smart Delivery</h1>
+    <p>"Delivering freshness & smiles to your doorstep"</p>
+    <div style="margin-top:18px;">
+      <button class="btn" onclick="showSection('shop')">Shop Now</button>
+      <button class="btn secondary" onclick="showSection('contact')" style="margin-left:10px">Contact</button>
+    </div>
+  </div>
+</section>
+
+    <!-- SHOP -->
+    <section id="shopSection" style="display:none">
+      <header class="app-header">
+        <div>
+          <h1>Smart Delivery</h1>
+          <div class="small-muted">Fast • Fresh • Right to your door</div>
+        </div>
+        <div style="text-align:right">
+          <div id="userInline" class="small-muted">John Doe • 123 Main St, City</div>
+          <div style="margin-top:6px">
+            <button class="btn secondary" onclick="showWallet()">Wallet</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="search-row">
+        <input id="searchInput" placeholder="Search products (e.g. apple, laptop)..." oninput="renderProducts()" />
+      </div>
+
+      <!-- Categories with icons/images -->
+      <div class="categories" style="margin-top:8px">
+        <div class="cat" onclick="selectCategory('all')">
+          <img src="https://png.pngtree.com/background/20230527/original/pngtree-the-desktops-and-computer-screens-of-ecommerce-stores-with-a-shopping-picture-image_2754722.jpg" alt="All">
+          <span>All</span>
+        </div>
+
+        <div class="cat" onclick="selectCategory('electronics')">
+          <img src="https://img.freepik.com/premium-photo/photographer-retouching-equipment-black-background-top-view-flat-lay_175682-25206.jpg?semt=ais_hybrid&w=740&q=80" alt="Electronics">
+          <span>Electronics</span>
+        </div>
+
+        <div class="cat" onclick="selectCategory('vegetables')">
+          <img src="https://img.freepik.com/premium-photo/fresh-vegetables-fruit-greens-craft-paper-shopping-bag-black-rustic-background-eco-shopping-food-delivery-concept_215990-486.jpg?w=360" alt="Vegetables">
+          <span>Vegetables</span>
+        </div>
+
+        <div class="cat" onclick="selectCategory('fruits')">
+          <img src="https://thumbs.dreamstime.com/b/assortment-fresh-fruits-water-splashes-black-background-high-resolution-collage-print-201899872.jpg" alt="Fruits">
+          <span>Fruits</span>
+        </div>
+
+        <div class="cat" onclick="selectCategory('dryfruits')">
+          <img src="https://media.istockphoto.com/id/1194237069/photo/assortment-of-nuts-seeds-and-fruits-top-view.jpg?b=1&s=612x612&w=0&k=20&c=LZqoLlhlAtul47xKTvLdzEKIw7bUIidVOrMrvs-NTvQ=" alt="Dry Fruits">
+          <span>Dry Fruits</span>
+        </div>
+      </div>
+
+      <!-- Products grid -->
+      <div id="productsGrid" class="grid" style="margin-top:12px"></div>
+    </section>
+
+    <!-- CART -->
+    <section id="cartSection" style="display:none">
+      <div class="panel">
+        <h2>Your Cart</h2>
+        <div id="cartList" class="cart-list" style="margin-top:12px"></div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Total:</strong> ₹<span id="cartTotal">0</span></div>
+          <div class="cart-actions">
+            <button class="btn secondary" onclick="clearCart()">Clear</button>
+            <button class="btn" onclick="checkout()">Checkout</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALLET -->
+    <section id="walletSection" style="display:none">
+      <div class="panel">
+        <h2>Wallet</h2>
+        <p>Balance: <strong>₹<span id="walletBalance">5000</span></strong></p>
+        <p>Gifts/Offers:</p>
+        <ul>
+          <li>🎁 10% OFF coupon (SMART10)</li>
+          <li>🎁 Free delivery on orders over ₹999</li>
+        </ul>
+        <div style="margin-top:12px">
+          <button class="btn" onclick="redeemGift()">Redeem Gift</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="youSection" style="display:none">
+      <div class="panel">
+        <h2>Your Profile</h2>
+        <p><strong>Name:</strong> <span id="profileName">John Doe</span></p>
+        <p><strong>Address:</strong> <span id="profileAddress">123 Main St, Your City</span></p>
+        <div style="margin-top:12px">
+          <button class="btn secondary" onclick="editProfile()">Edit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contactSection" style="display:none">
+      <div class="panel">
+        <h2>Contact</h2>
+        <p>Email: <a href="mailto:support@smartdelivery.com" style="color:#fff">support@smartdelivery.com</a></p>
+        <p>Phone: <a href="tel:+919876543210" style="color:#fff">+91 98765 43210</a></p>
+      </div>
+    </section>
+
+  </div> <!-- /app -->
+
+  <!-- footer nav -->
+  <nav class="footer">
+    <button onclick="showSection('home')">🏠 <small>Home</small></button>
+    <button onclick="showSection('you')">🙍 <small>You</small></button>
+    <button onclick="showSection('wallet')">💰 <small>Wallet</small></button>
+    <button onclick="showSection('cart')">🛒 <small>Cart</small><span id="cartBadge" style="margin-left:6px;font-weight:700"></span></button>
+    <button onclick="showSection('shop')">☰ <small>Menu</small></button>
+  </nav>
+
+<script>
+/* -------------------------
+   PRODUCTS DATA (direct image URLs)
+   ------------------------- */
+const products = [
+  // Fruits
+  { id:1, name:"Apple (Red)", category:"fruits", price:120, qtyLabel:"1 kg", image:"https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=700&q=60" },
+  { id:2, name:"Mango (Alphonso)", category:"fruits", price:180, qtyLabel:"1 kg", image:"https://livekarts.in/wp-content/uploads/2021/05/mango.jpg" },
+  { id:3, name:"Watermelon", category:"fruits", price:60, qtyLabel:"1 pc", image:"https://hips.hearstapps.com/hmg-prod/images/fresh-ripe-watermelon-slices-on-wooden-table-royalty-free-image-1684966820.jpg?crop=0.6673xw:1xh;center,top&resize=640:*" },
+
+  // Vegetables
+  { id:4, name:"Tomato", category:"vegetables", price:40, qtyLabel:"1 kg", image:"https://cdn-attachments.timesofmalta.com/3418e2827b2ffce248325906e923925fd835ec83-1601098832-5f6ed450-960x640.jpg" },
+  { id:5, name:"Potato", category:"vegetables", price:30, qtyLabel:"1 kg", image:"https://www.foodrepublic.com/img/gallery/the-healthiest-and-unhealthiest-ways-to-cook-potatoes/intro-1720461077.jpg" },
+  { id:6, name:"Spinach", category:"vegetables", price:25, qtyLabel:"250 g", image:"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=60" },
+
+  // Electronics
+  { id:7, name:"Laptop", category:"electronics", price:50000, qtyLabel:"1 pc", image:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=60" },
+  { id:8, name:"Mobile Phone", category:"electronics", price:15000, qtyLabel:"1 pc", image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=60" },
+  { id:9, name:"Headphones", category:"electronics", price:1200, qtyLabel:"1 pc", image:"https://cdn.shopify.com/s/files/1/0057/8938/4802/files/Rockerz_650_pp_renders_main_banner.124.png?v=1740735495" },
+
+  // Dryfruits
+  { id:10, name:"Almonds", category:"dryfruits", price:800, qtyLabel:"1 kg", image:"https://cdn.britannica.com/04/194904-050-1B92812A/Raw-Food-Almond-food-Nut-Snack.jpg" },
+  { id:11, name:"Cashews", category:"dryfruits", price:900, qtyLabel:"1 kg", image:"https://media.istockphoto.com/id/470795758/photo/bowl-of-halved-cashew-nuts-in-a-wooden-bowl.jpg?s=612x612&w=0&k=20&c=X7fr4wCs0oF0z9rn3XIUXYpn8hJ1wt-1MpNbgAGJnIY=" },
+  { id:12, name:"Walnuts", category:"dryfruits", price:850, qtyLabel:"1 kg", image:"https://aarogyamastu.in/wp-content/uploads/2022/06/walnut-kernel-1000x1000-1.webp" },
+];
+
+/* -------------------------
+   STATE
+   ------------------------- */
+let currentCategory = 'all';
+let cart = JSON.parse(localStorage.getItem('smart_cart')||'[]');
+let walletBalance = parseInt(localStorage.getItem('smart_wallet')||'5000');
+let user = {
+  name: localStorage.getItem('smart_user_name')||'John Doe',
+  address: localStorage.getItem('smart_user_address')||'123 Main St, Your City'
+};
+
+/* -------------------------
+   DOM Helpers & Renderers
+   ------------------------- */
+
+function showSection(section){
+  // hide all
+  const sections = {
+    home: document.getElementById('homeSection'),
+    shop: document.getElementById('shopSection'),
+    cart: document.getElementById('cartSection'),
+    wallet: document.getElementById('walletSection'),
+    you: document.getElementById('youSection'),
+    contact: document.getElementById('contactSection')
+  };
+  for(const k in sections) sections[k].style.display = 'none';
+
+  if(section === 'home') sections.home.style.display = '';
+  else if(section === 'shop') sections.shop.style.display = '';
+  else if(section === 'cart') { sections.cart.style.display = ''; renderCart(); }
+  else if(section === 'wallet'){ sections.wallet.style.display = ''; renderWallet(); }
+  else if(section === 'you'){ sections.you.style.display = ''; renderProfile(); }
+  else if(section === 'contact'){ sections.contact.style.display = ''; }
+
+  // update inline user
+  document.getElementById('userInline').textContent = user.name + ' • ' + user.address;
+}
+
+function selectCategory(cat){
+  currentCategory = cat;
+  renderProducts();
+  // jump to top of shop
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function formatRs(n){ return n.toLocaleString('en-IN'); }
+
+/* Products renderer */
+function renderProducts(){
+  const q = (document.getElementById('searchInput').value||'').toLowerCase().trim();
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = '';
+  let list = products.filter(p => (currentCategory === 'all' || p.category === currentCategory));
+  if(q) list = list.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+  if(list.length === 0){
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#fff;padding:40px;background:rgba(255,255,255,0.04);border-radius:10px">No products found</div>';
+    return;
+  }
+  list.forEach(p=>{
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `
+      <img src="${p.image}" alt="${escapeHtml(p.name)}" onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'">
+      <h4>${escapeHtml(p.name)}</h4>
+      <div class="meta"><div class="qty">${p.qtyLabel}</div><div class="price">₹${formatRs(p.price)}</div></div>
+      <div class="qty-row">
+        <input type="number" min="1" value="1" id="qty-${p.id}">
+        <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* Cart functionality */
+function saveCart(){
+  localStorage.setItem('smart_cart', JSON.stringify(cart));
+  updateCartBadge();
+}
+
+function addToCart(id){
+  const qtyInput = document.getElementById(`qty-${id}`);
+  const qty = Math.max(1, parseInt(qtyInput?.value||1));
+  const prod = products.find(x=>x.id===id);
+  if(!prod) return alert('Product not found');
+  const existing = cart.find(c=>c.id===id);
+  if(existing) existing.qty += qty;
+  else cart.push({ id:prod.id, name:prod.name, price:prod.price, qty:qty, image:prod.image });
+  saveCart();
+  alert(`${prod.name} added to cart (${qty})`);
+}
+
+function renderCart(){
+  const list = document.getElementById('cartList');
+  list.innerHTML = '';
+  if(cart.length === 0){
+    list.innerHTML = '<div style="color:#fff;padding:18px;background:rgba(255,255,255,0.02);border-radius:8px">Your cart is empty</div>';
+    document.getElementById('cartTotal').textContent = '0';
+    updateCartBadge();
+    return;
+  }
+  let total = 0;
+  cart.forEach(item=>{
+    const itemTotal = item.price * item.qty;
+    total += itemTotal;
+    const node = document.createElement('div'); node.className='cart-item';
+    node.innerHTML = `
+      <img src="${item.image}" alt="${escapeHtml(item.name)}" onerror="this.src='https://via.placeholder.com/160x120?text=No+Image'">
+      <div style="min-width:140px">
+        <strong>${escapeHtml(item.name)}</strong><br>
+        <small>₹${formatRs(item.price)} • ${item.qty} ×</small>
+      </div>
+      <div class="right">
+        <div>₹${formatRs(itemTotal)}</div>
+        <div style="margin-top:8px">
+          <button class="btn secondary" onclick="changeCartQty(${item.id}, -1)">−</button>
+          <button class="btn secondary" onclick="changeCartQty(${item.id}, 1)" style="margin-left:6px">+</button>
+          <button class="btn secondary" onclick="removeFromCart(${item.id})" style="margin-left:6px">Remove</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(node);
+  });
+  document.getElementById('cartTotal').textContent = formatRs(total);
+  updateCartBadge();
+}
+
+function changeCartQty(id, delta){
+  const item = cart.find(c=>c.id===id); if(!item) return;
+  item.qty = Math.max(1, item.qty + delta);
+  saveCart(); renderCart();
+}
+function removeFromCart(id){
+  cart = cart.filter(c=>c.id!==id); saveCart(); renderCart();
+}
+function clearCart(){ if(confirm('Clear cart?')){ cart=[]; saveCart(); renderCart(); } }
+function checkout(){
+  if(cart.length === 0) return alert('Cart is empty');
+  if(confirm('Proceed to checkout?')) {
+    // simulate checkout: empty cart and show thanks
+    cart = []; saveCart(); renderCart();
+    alert('Thanks for your purchase! Order placed.');
+    showSection('home');
+  }
+}
+
+/* wallet and gifts */
+function renderWallet(){
+  document.getElementById('walletBalance').textContent = formatRs(walletBalance);
+}
+function showWallet(){ showSection('wallet'); }
+function redeemGift(){
+  if(walletBalance < 100) return alert('Not enough balance to redeem.');
+  walletBalance -= 100; // demo
+  localStorage.setItem('smart_wallet', walletBalance);
+  renderWallet();
+  alert('Gift redeemed: ₹100 deducted');
+}
+
+/* profile */
+function renderProfile(){
+  document.getElementById('profileName').textContent = user.name;
+  document.getElementById('profileAddress').textContent = user.address;
+}
+function editProfile(){
+  const newName = prompt('Enter name', user.name);
+  if(newName!==null) user.name = newName.trim() || user.name;
+  const newAddr = prompt('Enter address', user.address);
+  if(newAddr!==null) user.address = newAddr.trim() || user.address;
+  localStorage.setItem('smart_user_name', user.name);
+  localStorage.setItem('smart_user_address', user.address);
+  renderProfile();
+  document.getElementById('userInline').textContent = user.name + ' • ' + user.address;
+}
+
+/* small helpers */
+function updateCartBadge(){
+  const badge = document.getElementById('cartBadge');
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  badge.textContent = count? `(${count})` : '';
+}
+function escapeHtml(s){ if(!s) return ''; return s.replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[c]); }
+
+/* initial render */
+renderProducts();
+updateCartBadge();
+document.getElementById('userInline').textContent = user.name + ' • ' + user.address;
+
+/* convenience: navigate by simple names used in footer */
+function showSection(name){
+  if(name === 'home') { showSectionById('homeSection'); }
+  else if(name === 'shop') showSectionById('shopSection');
+  else if(name === 'cart') showSectionById('cartSection'), renderCart();
+  else if(name === 'wallet') showSectionById('walletSection'), renderWallet();
+  else if(name === 'you') showSectionById('youSection'), renderProfile();
+  else if(name === 'contact') showSectionById('contactSection');
+}
+function showSectionById(id){
+  const sections = ['homeSection','shopSection','cartSection','walletSection','youSection','contactSection'];
+  sections.forEach(s=> document.getElementById(s).style.display = (s===id?'':'none'));
+}
+
+/* make initial look like home */
+showSectionById('homeSection');
+
+</script>
+</body>
+</html>
